@@ -36,6 +36,9 @@ final class MacCallCenter {
     var failure: MacCallFailure?
 
     @ObservationIgnored private let bridge: MacBridge
+    @ObservationIgnored private let demo: MacDemo
+    @ObservationIgnored private var demoCallID: CallID?
+    @ObservationIgnored private var demoTask: Task<Void, Never>?
     @ObservationIgnored private let audio = CallAudio(logSubsystem: "com.jorisconrad.housephone.mac")
     @ObservationIgnored private var audioCall: CallID?
     @ObservationIgnored private var audioRunning = false
@@ -48,13 +51,22 @@ final class MacCallCenter {
     /// How long the bridge may take to confirm a call before it fails.
     static let attachTimeout: Duration = .seconds(10)
 
-    init(bridge: MacBridge) {
+    init(bridge: MacBridge, demo: MacDemo) {
         self.bridge = bridge
+        self.demo = demo
         bridge.onMessage = { [weak self] message in self?.handle(message) }
         bridge.onConnected = { [weak self] in self?.bridgeDidConnect() }
     }
 
     var hasActiveCall: Bool { activeCall?.isActive == true }
+
+    /// Whether dialing can work right now: the FRITZ!Box is registered, or
+    /// the demo simulates it.
+    var canDial: Bool {
+        if demo.isShowing(bridge: bridge) { return true }
+        if case .online(true) = bridge.status { return true }
+        return false
+    }
 
     // MARK: - User actions
 
@@ -67,6 +79,10 @@ final class MacCallCenter {
         guard !hasActiveCall else {
             failure = .callInProgress
             return false
+        }
+        if demo.isShowing(bridge: bridge) {
+            startDemoCall(to: number, name: name)
+            return true
         }
         guard bridge.isPaired, bridge.status != .rejected else {
             failure = .notPaired
@@ -89,6 +105,7 @@ final class MacCallCenter {
     /// Ends a running call, or declines a ringing one.
     func end() {
         guard let call = activeCall, call.isActive else { return }
+        if call.id == demoCallID { endDemoCall(); return }
         apply(.userEnded, to: call.id)
     }
 
@@ -96,6 +113,37 @@ final class MacCallCenter {
         guard hasActiveCall else { return }
         isMuted = muted
         audio.setMuted(muted)
+    }
+
+    // MARK: - Demo calls
+
+    /// Demo calls never touch the bridge or audio: the call screen shows
+    /// ringing, then a connected call that the user ends.
+    private func startDemoCall(to number: String, name: String?) {
+        let id = CallID()
+        demoCallID = id
+        var call = CallSession.outgoing(id: id, number: number, name: name, now: .now)
+        begin(call)
+        demoTask?.cancel()
+        demoTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled, let self, self.activeCall?.id == id else { return }
+            call.handle(.remoteState(.ringing))
+            self.activeCall = call
+            try? await Task.sleep(for: .seconds(2.5))
+            guard !Task.isCancelled, self.activeCall?.id == id else { return }
+            call.handle(.remoteState(.connected))
+            self.activeCall = call
+        }
+    }
+
+    private func endDemoCall() {
+        guard var call = activeCall else { return }
+        demoTask?.cancel()
+        call.handle(.userEnded)
+        activeCall = call
+        finish(call)
+        demoCallID = nil
     }
 
     // MARK: - Bridge messages

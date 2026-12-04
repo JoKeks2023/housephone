@@ -3,18 +3,25 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(MacBridge.self) private var bridge
+    @Environment(MacDemo.self) private var demo
     @Environment(MacCallCenter.self) private var calls
+    @Environment(MacFritzBox.self) private var fritzBox
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        @Bindable var calls = calls
         Group {
             if let call = calls.activeCall {
                 InCallView(call: call)
-            } else if bridge.isPaired {
-                StatusView()
+            } else if bridge.isPaired || demo.isActive {
+                MainView()
             } else {
                 PairingView()
             }
+        }
+        .task { await fritzBox.refreshAll() }
+        .onChange(of: bridge.generation) { Task { await fritzBox.refreshAll() } }
+        .onChange(of: bridge.isPaired) { _, paired in
+            if !paired { fritzBox.clear() }
         }
         .alert(
             "Anruf nicht möglich",
@@ -28,9 +35,11 @@ struct RootView: View {
     }
 }
 
-/// Pairing with the link the bridge shows (`housephone-bridge pair`).
+/// Pairing with the link the bridge shows (`housephone-bridge pair`), or a
+/// look around with sample data.
 private struct PairingView: View {
     @Environment(MacBridge.self) private var bridge
+    @Environment(MacDemo.self) private var demo
     @State private var text = ""
     @State private var isPairing = false
     @State private var failure: String?
@@ -58,9 +67,19 @@ private struct PairingView: View {
                 Label(failure, systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.red)
             }
+
             Spacer()
+            Divider()
+            HStack {
+                Text("Noch keine Bridge? Schau dich mit Beispieldaten um.")
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Demo ausprobieren") { demo.start() }
+            }
         }
         .padding(24)
+        .frame(maxWidth: 520, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity)
     }
 
     private func pair() {
@@ -81,100 +100,6 @@ private struct PairingView: View {
             } catch {
                 failure = "Kopplung fehlgeschlagen: \(error.localizedDescription)"
             }
-        }
-    }
-}
-
-private struct StatusView: View {
-    @Environment(MacBridge.self) private var bridge
-    @Environment(MacCallCenter.self) private var calls
-    @State private var confirmsUnpair = false
-    @State private var number = ""
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(bridge.credentials?.bridgeName ?? "Bridge")
-                .font(.largeTitle.bold())
-
-            Label(statusText, systemImage: statusSymbol)
-                .foregroundStyle(statusColor)
-
-            if let problem = bridge.problem {
-                Text(problemText(problem))
-                    .foregroundStyle(.secondary)
-            }
-            if bridge.isOnHomeNetwork {
-                Label("Direkt im Heimnetz", systemImage: "house")
-                    .foregroundStyle(.secondary)
-            }
-            if let fingerprint = bridge.credentials?.bridgeFingerprint {
-                LabeledContent("Kennung der Bridge") {
-                    Text(fingerprint).font(.caption.monospaced()).textSelection(.enabled)
-                }
-            }
-
-            Divider()
-            HStack {
-                TextField("Nummer", text: $number)
-                    .textFieldStyle(.roundedBorder)
-                    .onSubmit(call)
-                Button("Anrufen", action: call)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(number.isEmpty || !canCall)
-            }
-
-            Spacer()
-            Button("Kopplung aufheben…", role: .destructive) { confirmsUnpair = true }
-        }
-        .padding(24)
-        .confirmationDialog("Kopplung aufheben?", isPresented: $confirmsUnpair, titleVisibility: .visible) {
-            Button("Kopplung aufheben", role: .destructive) {
-                Task { await bridge.unpair() }
-            }
-        } message: {
-            Text("Die Zugangsdaten werden von diesem Mac gelöscht.")
-        }
-    }
-
-    private var canCall: Bool {
-        if case .online(true) = bridge.status { true } else { false }
-    }
-
-    private func call() {
-        guard canCall, calls.startCall(to: number) else { return }
-        number = ""
-    }
-
-    private var statusText: String {
-        switch bridge.status {
-        case .unpaired: "Nicht gekoppelt"
-        case .connecting: "Verbinde…"
-        case .online(let sipRegistered): sipRegistered ? "Verbunden, FRITZ!Box angemeldet" : "Verbunden, FRITZ!Box nicht erreichbar"
-        case .offline: "Offline"
-        case .rejected: "Von der Bridge entfernt. Koppeln erneut."
-        }
-    }
-
-    private var statusSymbol: String {
-        switch bridge.status {
-        case .online(true): "checkmark.circle.fill"
-        case .online(false), .connecting: "exclamationmark.circle"
-        case .offline, .rejected, .unpaired: "xmark.circle.fill"
-        }
-    }
-
-    private var statusColor: Color {
-        switch bridge.status {
-        case .online(true): .green
-        case .online(false), .connecting: .orange
-        case .offline, .rejected, .unpaired: .red
-        }
-    }
-
-    private func problemText(_ problem: MacBridge.Problem) -> String {
-        switch problem {
-        case .untrustedBridge: "Die Bridge konnte ihre Identität nicht belegen. Die Verbindung wurde nicht aufgebaut."
-        case .clockSkew: "Die Uhr dieses Macs weicht zu stark von der der Bridge ab."
         }
     }
 }
