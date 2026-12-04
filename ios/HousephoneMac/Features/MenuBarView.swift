@@ -12,40 +12,42 @@ struct MenuBarView: View {
     @State private var number = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if let call = calls.activeCall {
+        VStack(alignment: .leading, spacing: MacTheme.Space.s3) {
+            if calls.activeCall != nil {
                 activeCallRow
             } else if bridge.isPaired || demo.isActive {
                 dialRow
                 favoritesList
             } else {
                 Text("Kopple Housephone mit deiner Bridge, um zu telefonieren.")
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 13)).foregroundStyle(MacTheme.textSecondary)
             }
-            Divider()
             HStack {
-                ConnectionBadge()
+                ConnectionStatus()
                 Spacer()
-                Button("Öffnen") { showWindow() }
-                Button("Beenden") { NSApp.terminate(nil) }
+                link("Öffnen") { showWindow() }
+                link("Beenden") { NSApp.terminate(nil) }
             }
-            .buttonStyle(.link)
-            .font(.footnote)
+            .padding(.top, MacTheme.Space.s1)
         }
-        .padding(14)
-        .frame(width: 280)
+        .padding(MacTheme.Space.s4)
+        .frame(width: 300)
     }
 
     private var dialRow: some View {
-        HStack {
-            TextField("Nummer wählen", text: $number)
-                .textFieldStyle(.roundedBorder)
+        HStack(spacing: MacTheme.Space.s2) {
+            TextField("", text: $number, prompt: Text("Nummer wählen").foregroundColor(MacTheme.textMuted))
+                .textFieldStyle(.plain)
+                .font(.system(size: 14).monospacedDigit())
+                .padding(.horizontal, MacTheme.Space.s3)
+                .frame(height: 32)
+                .background(RoundedRectangle(cornerRadius: MacTheme.Radius.sm, style: .continuous).fill(MacTheme.input))
                 .onSubmit(dial)
             Button(action: dial) {
-                Image(systemName: "phone.fill")
+                Image(systemName: "phone.fill").font(.system(size: 12))
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.green)
+            .buttonStyle(RoundButtonStyle(fill: MacTheme.call, foreground: .white, size: 32))
+            .opacity(number.isEmpty || !calls.canDial ? 0.35 : 1)
             .disabled(number.isEmpty || !calls.canDial)
             .help("Anrufen")
         }
@@ -56,21 +58,21 @@ struct MenuBarView: View {
         let favorites = Array(fritzBox.favorites.prefix(5))
         if !favorites.isEmpty {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Favoriten").font(.caption).foregroundStyle(.secondary)
+                Text("Favoriten").metaStyle().padding(.bottom, MacTheme.Space.s1)
                 ForEach(favorites) { contact in
                     if let target = contact.primaryNumber?.number {
                         Button {
                             calls.startCall(to: target, name: contact.name)
                         } label: {
-                            HStack {
-                                Text(contact.name)
-                                Spacer()
-                                Image(systemName: "phone").foregroundStyle(.secondary)
+                            HoverRow { _ in
+                                HStack(spacing: MacTheme.Space.s3) {
+                                    Avatar(name: contact.name, size: 26)
+                                    Text(contact.name).rowTitle()
+                                    Spacer()
+                                }
                             }
-                            .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
-                        .padding(.vertical, 3)
+                        .buttonStyle(PressStyle())
                         .disabled(!calls.canDial)
                     }
                 }
@@ -79,18 +81,38 @@ struct MenuBarView: View {
     }
 
     private var activeCallRow: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: MacTheme.Space.s3) {
             if let session = calls.activeCall {
-                Text(session.remoteName ?? session.remoteNumber).font(.headline)
+                Avatar(name: session.remoteName, size: 32)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(session.remoteName ?? session.remoteNumber).rowTitle().lineLimit(1)
+                    if session.phase == .connected, let connectedAt = session.connectedAt {
+                        Text(timerInterval: connectedAt...Date.distantFuture, countsDown: false)
+                            .font(.system(size: 12).monospacedDigit()).foregroundStyle(MacTheme.accentText)
+                    } else {
+                        Text("Verbinde …").metaStyle()
+                    }
+                }
             }
-            HStack {
-                Button("Fenster zeigen") { showWindow() }
-                Spacer()
-                Button("Auflegen", role: .destructive) { calls.end() }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.red)
+            Spacer()
+            Button { showWindow() } label: {
+                Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 12))
             }
+            .buttonStyle(GhostStyle())
+            .help("Fenster zeigen")
+            Button { calls.end() } label: {
+                Image(systemName: "phone.down.fill").font(.system(size: 12))
+            }
+            .buttonStyle(RoundButtonStyle(fill: MacTheme.danger, foreground: .white, size: 32))
+            .help("Auflegen")
         }
+    }
+
+    private func link(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(.system(size: 12, weight: .medium)).foregroundStyle(MacTheme.accentText)
+        }
+        .buttonStyle(.plain)
     }
 
     private func dial() {

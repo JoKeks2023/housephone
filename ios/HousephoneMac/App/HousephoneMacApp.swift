@@ -26,9 +26,11 @@ struct HousephoneMacApp: App {
                 .environment(demo)
                 .environment(calls)
                 .environment(fritzBox)
-                .frame(minWidth: 640, minHeight: 460)
+                .frame(minWidth: 720, minHeight: 520)
+                .preferredColorScheme(nil)
         }
-        .defaultSize(width: 820, height: 560)
+        .windowStyle(.hiddenTitleBar)
+        .defaultSize(width: 860, height: 600)
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { bridge.refresh() }
         }

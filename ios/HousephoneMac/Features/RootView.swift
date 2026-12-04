@@ -18,6 +18,7 @@ struct RootView: View {
                 PairingView()
             }
         }
+        .background(MacTheme.bg)
         .task { await fritzBox.refreshAll() }
         .onChange(of: bridge.generation) { Task { await fritzBox.refreshAll() } }
         .onChange(of: bridge.isPaired) { _, paired in
@@ -45,39 +46,58 @@ private struct PairingView: View {
     @State private var failure: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Housephone")
-                .font(.largeTitle.bold())
-            Text("Füge den Kopplungslink deiner Bridge ein. Du bekommst ihn mit `housephone-bridge pair`.")
-                .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: MacTheme.Space.s5) {
+            Spacer()
+            Image(systemName: "phone.circle.fill")
+                .font(.system(size: 40))
+                .foregroundStyle(MacTheme.accent)
+            VStack(alignment: .leading, spacing: MacTheme.Space.s2) {
+                Text("Mit deiner Bridge koppeln").pageTitle()
+                Text("Füge den Kopplungslink ein. Du bekommst ihn mit `housephone-bridge pair`.")
+                    .font(.system(size: 14)).foregroundStyle(MacTheme.textSecondary)
+            }
 
-            TextField("housephone://pair?…", text: $text)
-                .textFieldStyle(.roundedBorder)
+            TextField("", text: $text, prompt: Text("housephone://pair?…").foregroundColor(MacTheme.textMuted))
+                .textFieldStyle(.plain)
+                .font(.system(size: 13, design: .monospaced))
+                .padding(.horizontal, MacTheme.Space.s3)
+                .frame(height: 36)
+                .background(RoundedRectangle(cornerRadius: MacTheme.Radius.sm, style: .continuous).fill(MacTheme.input))
                 .onSubmit(pair)
                 .disabled(isPairing)
 
-            HStack {
-                Button("Koppeln", action: pair)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(text.isEmpty || isPairing)
+            HStack(spacing: MacTheme.Space.s3) {
+                Button(action: pair) {
+                    Text("Koppeln")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, MacTheme.Space.s5)
+                        .frame(height: 32)
+                        .background(RoundedRectangle(cornerRadius: MacTheme.Radius.sm, style: .continuous).fill(MacTheme.accent))
+                }
+                .buttonStyle(PressStyle())
+                .keyboardShortcut(.defaultAction)
+                .disabled(text.isEmpty || isPairing)
+                .opacity(text.isEmpty ? 0.45 : 1)
                 if isPairing { ProgressView().controlSize(.small) }
             }
 
             if let failure {
                 Label(failure, systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.red)
+                    .font(.system(size: 13))
+                    .foregroundStyle(MacTheme.dangerText)
             }
 
             Spacer()
-            Divider()
             HStack {
-                Text("Noch keine Bridge? Schau dich mit Beispieldaten um.")
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Button("Demo ausprobieren") { demo.start() }
+                Text("Noch keine Bridge?").font(.system(size: 13)).foregroundStyle(MacTheme.textMuted)
+                Button("Mit Beispieldaten ausprobieren") { demo.start() }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(MacTheme.accentText)
             }
         }
-        .padding(24)
+        .padding(MacTheme.Space.s10)
         .frame(maxWidth: 520, maxHeight: .infinity, alignment: .topLeading)
         .frame(maxWidth: .infinity)
     }
