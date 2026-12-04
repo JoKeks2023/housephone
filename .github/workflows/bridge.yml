@@ -70,7 +70,7 @@ jobs:
         run: |
           cat > "$RUNNER_TEMP/config.yaml" <<'EOF'
           bridge:
-            listen: "0.0.0.0:8080"
+            listen: "0.0.0.0:4711"
           sip:
             registrar: "192.168.178.1"
             username: "ci"
@@ -83,7 +83,7 @@ jobs:
           docker run -d --name hardened \
             --read-only --tmpfs /tmp \
             --security-opt no-new-privileges:true --cap-drop ALL \
-            -p 127.0.0.1:18080:8080 \
+            -p 127.0.0.1:18080:4711 \
             -v "$RUNNER_TEMP/config.yaml:/config/config.yaml:ro" \
             -v housephone-data:/data \
             -e HOUSEPHONE_SIP_PASSWORD=ci \
@@ -113,7 +113,7 @@ jobs:
           docker network create --subnet 172.30.32.0/23 --gateway 172.30.32.1 hassio
           mkdir -p "$RUNNER_TEMP/addon-data"
           cat > "$RUNNER_TEMP/addon-data/options.json" <<'EOF'
-          {"bridge_name": "CI", "public_url": "phone.example.com", "tunnel_port": 8080,
+          {"bridge_name": "CI", "public_url": "phone.example.com", "tunnel_port": 4711,
            "tailscale": false, "fritzbox_host": "192.168.178.1", "sip_username": "ci",
            "sip_password": "ci-secret-value", "push_relay": "off",
            "log_level": "info"}
@@ -123,7 +123,7 @@ jobs:
           docker run -d --name addon --network host --security-opt no-new-privileges:true --cap-drop ALL \
             -v "$RUNNER_TEMP/addon-data:/data" housephone-bridge-addon:ci
           for i in $(seq 1 30); do
-            if curl -fsS http://172.30.32.1:8080/v1/health > addon-health.json; then break; fi
+            if curl -fsS http://172.30.32.1:4711/v1/health > addon-health.json; then break; fi
             sleep 1
           done
           docker logs addon 2>&1 | tee addon.log
@@ -140,6 +140,6 @@ jobs:
           code=$(curl -s -o /dev/null -w '%{http_code}' http://172.30.32.1:8099/)
           test "$code" = 403
           # The home network listener refuses the add-on network.
-          code=$(docker run --rm --network hassio --ip 172.30.32.9 curlimages/curl:8.16.0 -s -o /dev/null -w '%{http_code}' http://172.30.32.1:8081/v1/health)
+          code=$(docker run --rm --network hassio --ip 172.30.32.9 curlimages/curl:8.16.0 -s -o /dev/null -w '%{http_code}' http://172.30.32.1:4712/v1/health)
           test "$code" = 403
           test "$(docker inspect -f '{{.State.Running}}' addon)" = true

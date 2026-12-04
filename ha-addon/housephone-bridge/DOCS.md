@@ -17,7 +17,7 @@ Apple Watch. Anrufe klingeln per Push, auch unterwegs und ohne VPN.
    Home-Assistant-Rechner (Internet → Freigaben → Portfreigaben), mit IPv4- und
    IPv6-Haken. Darüber läuft der Ton unterwegs direkt. Ohne Freigabe läuft er
    durch den Tunnel (etwas mehr Verzögerung, nur A-law).
-   Keine Freigabe für 8080, 8081 oder 8099!
+   Keine Freigabe für 4711, 4712 oder 8099!
 3. **Cloudflare Tunnel** über das Community-Add-on „Cloudflared“, damit die
    App die Bridge unterwegs erreicht (siehe unten).
 
@@ -33,14 +33,14 @@ Ende selbst, ob die Bridge von außen erreichbar ist:
 
 1. **Cloudflare öffnen** → deinen Tunnel wählen → *Public Hostname*
    hinzufügen, z. B. `phone.example.com`, Service `HTTP`, Adresse
-   `172.30.32.1:8080` (zum Kopieren auf der Karte).
+   `172.30.32.1:4711` (zum Kopieren auf der Karte).
    Läuft Cloudflared ohne Token (lokaler Modus), stattdessen in dessen
    Optionen:
 
    ```yaml
    additional_hosts:
      - hostname: phone.example.com
-       service: http://172.30.32.1:8080
+       service: http://172.30.32.1:4711
    ```
 
 2. **Optionen öffnen** → bei *Öffentliche Adresse* nur den Hostnamen
@@ -51,7 +51,7 @@ Die Bridge lauscht für den Tunnel nur auf `172.30.32.1` (dem Home-Assistant-
 Netz), nicht im LAN.
 
 Über den Tunnel läuft nur Telefonie gekoppelter Geräte. Koppeln geht nur im
-Heimnetz (oder per Tailscale), auf Port 8081. Anfragen aus dem
+Heimnetz (oder per Tailscale), auf Port 4712. Anfragen aus dem
 Home-Assistant-Netz (172.30.32.0/23), also von anderen Add-ons wie
 Cloudflared, weist dieser Zugang ab.
 
@@ -97,7 +97,7 @@ Und du kannst dort:
 | Name der Bridge | Anzeige in der App |
 | Öffentliche Adresse | Hostname des Tunnels, z. B. `phone.example.com` (oder eine volle `wss://…/v1/ws`-URL) |
 | Heimnetz-URL | leer = automatisch aus der LAN-IP; mit Tailscale die Tailscale-IP |
-| Tunnel-Port | Port auf 172.30.32.1 für Cloudflared (Standard 8080) |
+| Tunnel-Port | Port auf 172.30.32.1 für Cloudflared (Standard 4711) |
 | Tailscale erlauben | Koppeln und Direktverbindung auch über Tailscale |
 | Im Heimnetz ankündigen (Bonjour) | Die App findet die Bridge im WLAN ohne QR-Code (Standard: an) |
 | FRITZ!Box-Adresse | LAN-IP der FRITZ!Box; die Bridge startet nur mit einer Adresse im Heimnetz |
@@ -149,7 +149,7 @@ Schlüssel verloren, müssen alle Geräte neu gekoppelt werden.
 | Port | Wo | Wofür |
 | --- | --- | --- |
 | UDP 50000 | LAN, **freigeben** | Ton zu den Geräten |
-| TCP 8081 | LAN | Heimnetz-Zugang: Koppeln, direkte Verbindung zu Hause |
-| TCP 8080 | nur 172.30.32.1 | Cloudflare Tunnel |
+| TCP 4712 | LAN | Heimnetz-Zugang: Koppeln, direkte Verbindung zu Hause |
+| TCP 4711 | nur 172.30.32.1 | Cloudflare Tunnel |
 | TCP 8099 | nur 172.30.32.1 | Dashboard (Ingress) |
 | UDP 5062, 40000–40199 | LAN | SIP und RTP zur FRITZ!Box |

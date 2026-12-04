@@ -31,8 +31,8 @@ ENV HOUSEPHONE_CONFIG=/config/config.yaml \
     HOUSEPHONE_DATA_DIR=/data
 USER nonroot:nonroot
 VOLUME ["/data"]
-# 8080/tcp: WebSocket (behind Cloudflare Tunnel), 5062/udp: SIP to the
+# 4711/tcp: WebSocket (behind Cloudflare Tunnel), 5062/udp: SIP to the
 # FRITZ!Box, 40000-40199/udp: RTP to the FRITZ!Box, 50000/udp: WebRTC media.
-EXPOSE 8080/tcp 5062/udp 50000/udp
+EXPOSE 4711/tcp 5062/udp 50000/udp
 ENTRYPOINT ["/usr/local/bin/housephone-bridge"]
 CMD ["serve"]

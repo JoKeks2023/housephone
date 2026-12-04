@@ -8,7 +8,7 @@
 // command, signed requests and sealed frames.
 //
 //	housephone-probe -link 'housephone://pair?v=2&…'                                  # pair once (link from pair)
-//	housephone-probe -url ws://127.0.0.1:8080/v1/ws -pair K7P2-XH9Q-RMW4-DZT8 -fp …   # or code + fingerprint
+//	housephone-probe -url ws://127.0.0.1:4711/v1/ws -pair K7P2-XH9Q-RMW4-DZT8 -fp …   # or code + fingerprint
 //	housephone-probe                                                                  # answer calls (echo)
 //	housephone-probe -dial 0170123456                                                 # call out
 //
@@ -53,7 +53,7 @@ type credentials struct {
 }
 
 func main() {
-	url := flag.String("url", "ws://127.0.0.1:8080/v1/ws", "WebSocket URL of the bridge")
+	url := flag.String("url", "ws://127.0.0.1:4711/v1/ws", "WebSocket URL of the bridge")
 	link := flag.String("link", "", "pairing link housephone://pair?v=2&… (from `housephone-bridge pair`); pairs and saves credentials")
 	pairCode := flag.String("pair", "", "pairing code (from `housephone-bridge pair`), with -fp and -url; pairs and saves credentials")
 	fingerprint := flag.String("fp", "", "bridge fingerprint for -pair (`housephone-bridge identity`)")

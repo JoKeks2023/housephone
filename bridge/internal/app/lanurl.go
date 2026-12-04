@@ -57,7 +57,7 @@ func PairingLanURL(ctx context.Context, cfg config.Config) (string, error) {
 	}
 	ip, err := DetectLanIP(ctx, cfg)
 	if err != nil {
-		return "", fmt.Errorf("LAN-Adresse der Bridge nicht gefunden (%w) – trag bridge.lanUrl ein, z. B. ws://192.168.178.20:8081/v1/ws", err)
+		return "", fmt.Errorf("LAN-Adresse der Bridge nicht gefunden (%w) – trag bridge.lanUrl ein, z. B. ws://192.168.178.20:4712/v1/ws", err)
 	}
 	u := LanURL(cfg, ip)
 	if u == "" {

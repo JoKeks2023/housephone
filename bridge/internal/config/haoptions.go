@@ -80,14 +80,14 @@ func LoadHAOptions(path string) (Config, error) {
 //   - public (tunnel): HAGateway:tunnel_port, reachable only from the host
 //     and the add-on network, where the Cloudflared add-on runs. Proxy
 //     headers are believed from there.
-//   - private (home network): :8081 as usual, but the add-on network is
-//     excluded, so no add-on (and no tunnel pointed at 8081) can pair.
+//   - private (home network): :4712 as usual, but the add-on network is
+//     excluded, so no add-on (and no tunnel pointed at 4712) can pair.
 func (o HAOptions) Config() Config {
 	c := Default()
 	c.Bridge.DataDir = "/data"
 	port := o.TunnelPort
 	if port == 0 {
-		port = 8080
+		port = 4711
 	}
 	c.Bridge.Listen = fmt.Sprintf("%s:%d", HAGateway, port)
 	c.Bridge.TrustProxyHeaders = true

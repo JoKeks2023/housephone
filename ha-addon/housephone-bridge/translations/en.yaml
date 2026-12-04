@@ -7,10 +7,10 @@ configuration:
     description: Hostname of the Cloudflare Tunnel, e.g. phone.example.com. The bridge adds wss://…/v1/ws. The dashboard shows whether it works.
   lan_url:
     name: Home network URL (optional)
-    description: Leave empty to derive it from the LAN IP. With Tailscale use the Tailscale IP, e.g. ws://100.101.102.103:8081/v1/ws.
+    description: Leave empty to derive it from the LAN IP. With Tailscale use the Tailscale IP, e.g. ws://100.101.102.103:4712/v1/ws.
   tunnel_port:
     name: Tunnel port
-    description: Port for the Cloudflare Tunnel on 172.30.32.1. Point the Cloudflared add-on at http://172.30.32.1:8080.
+    description: Port for the Cloudflare Tunnel on 172.30.32.1. Point the Cloudflared add-on at http://172.30.32.1:4711.
   tailscale:
     name: Allow Tailscale
     description: Pairing and direct connections over Tailscale (100.64.0.0/10) too.

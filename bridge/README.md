@@ -59,16 +59,16 @@ Welches APNs-Environment ein Gerät braucht, meldet die App selbst:
 1. [Cloudflare Zero Trust](https://one.dash.cloudflare.com) → **Networks → Tunnels → Create a tunnel** → *Cloudflared* → Token kopieren.
 2. **Public Hostname** hinzufügen:
    - Hostname z. B. `phone.deine-domain.de`
-   - Service `HTTP` → `localhost:8080`
+   - Service `HTTP` → `localhost:4711`
 3. WebSockets funktionieren ohne weitere Einstellung. In `config.yaml`: `publicUrl: "wss://phone.deine-domain.de/v1/ws"`.
 
 Der Tunnel trägt nur die Signalisierung (TCP/WebSocket). Der Ton läuft über die UDP-Freigabe aus Schritt 2, weil Cloudflare Tunnel kein UDP für öffentliche Hostnamen weiterleitet.
 
-**Ohne Cloudflare:** Ein Reverse Proxy mit TLS (z. B. Caddy) auf Port 443 → `localhost:8080`, dazu eine TCP-Portfreigabe 443. `trustProxyHeaders` nur aktivieren, wenn der Proxy `X-Forwarded-For` setzt.
+**Ohne Cloudflare:** Ein Reverse Proxy mit TLS (z. B. Caddy) auf Port 443 → `localhost:4711`, dazu eine TCP-Portfreigabe 443. `trustProxyHeaders` nur aktivieren, wenn der Proxy `X-Forwarded-For` setzt.
 - Die Bridge glaubt diesen Headern nur bei Anfragen von localhost.
 - Läuft der Proxy auf einem anderen Rechner, trag dessen IP unter `bridge.trustedProxies` ein und öffne `bridge.listen` für ihn.
 
-`bridge.listen` steht im Beispiel auf `127.0.0.1:8080`. Die Bridge ist damit nur über den Tunnel erreichbar und nicht im ganzen LAN.
+`bridge.listen` steht im Beispiel auf `127.0.0.1:4711`. Die Bridge ist damit nur über den Tunnel erreichbar und nicht im ganzen LAN.
 
 ## 5. Starten (Docker Compose)
 
@@ -83,7 +83,7 @@ chmod 600 secrets/*
 # (nur mit eigenem APNs-Key: secrets/apns_key.p8 und HOUSEPHONE_APNS_KEY_* aktivieren)
 CLOUDFLARE_TUNNEL_TOKEN=... docker compose up -d
 docker compose logs -f housephone-bridge    # erwartet: "registered at FRITZ!Box"
-curl -s http://localhost:8080/v1/health     # {"status":"ok"} (Details nur für gekoppelte Geräte)
+curl -s http://localhost:4711/v1/health     # {"status":"ok"} (Details nur für gekoppelte Geräte)
 ```
 
 Ohne Docker: `go build -o housephone-bridge ./cmd/housephone-bridge`, dann `HOUSEPHONE_SIP_PASSWORD=... ./housephone-bridge -config config.yaml serve` (z. B. als systemd-Dienst).
@@ -237,7 +237,7 @@ Ein minimales „Telefon“ für den Rechner. Damit lassen sich echte Anrufe üb
 go build -o housephone-probe ./cmd/housephone-probe
 housephone-bridge pair -name "Probe"                                   # Link bzw. Code + Fingerabdruck merken
 ./housephone-probe -link 'housephone://pair?v=2&…'                     # einmal koppeln (Link aus pair)
-./housephone-probe -url ws://127.0.0.1:8080/v1/ws -pair <CODE> -fp <FINGERABDRUCK>   # oder so
+./housephone-probe -url ws://127.0.0.1:4711/v1/ws -pair <CODE> -fp <FINGERABDRUCK>   # oder so
 ./housephone-probe                                                     # auf Anrufe warten, Echo
 ./housephone-probe -mode tone -record anruf.wav                        # 425-Hz-Ton senden, Empfang aufnehmen
 ./housephone-probe -dial 0170123456                                    # selbst anrufen
