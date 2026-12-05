@@ -16,14 +16,14 @@
 3. **Host-Netzwerk**, damit SIP/RTP, UDP 50000, der Heimnetz-Zugang und UPnP wie bisher funktionieren.
 4. **Zugänge im Add-on:**
    - Tunnel: `172.30.32.1:<tunnel_port>` (Gateway des Supervisor-Netzes). Nur der Host und Add-ons erreichen ihn, also auch das Cloudflared-Add-on. Proxy-Header gelten aus `172.30.32.0/23`.
-   - Heimnetz: `:8081` wie bisher, aber `172.30.32.0/23` ist ausgeschlossen (`bridge.excludedNetworks`). Kein Add-on und kein falsch eingestellter Tunnel kann darüber koppeln.
+   - Heimnetz: `:4712` wie bisher, aber `172.30.32.0/23` ist ausgeschlossen (`bridge.excludedNetworks`). Kein Add-on und kein falsch eingestellter Tunnel kann darüber koppeln.
    - Dashboard: `172.30.32.1:8099`, Ingress.
 5. **Web-Dashboard als eigenes Paket** (`internal/dashboard`): Status, laufende Anrufe (Nummern gekürzt wie im Log), Geräte (umbenennen, entfernen mit Bestätigung), Koppeln mit QR-Code und Rückmeldung, welches Gerät den Code benutzt hat. Serverseitiges HTML, wenig JavaScript, CSP ohne Inline-Skripte, CSRF-Token für jeden POST.
 6. **Zugriff ist austauschbar (`dashboard.Gate`):** Die Seiten wissen nicht, wer sie benutzen darf und unter welchem Pfad sie liegen.
    - Heute: `SupervisorGate`. Nur der Ingress-Proxy `172.30.32.2` darf verbinden (TCP-Absender, keine Header). Home Assistant hat angemeldet; `panel_admin: true` beschränkt auf Admins. Der Pfad kommt aus `X-Ingress-Path` (geprüft).
    - Später (HPHN-39): ein Passkey-Gate für Docker Compose auf dem Heimnetz-Zugang. Es implementiert dasselbe Interface; die Seiten bleiben gleich.
 7. **Das Dashboard startet nur im Add-on-Modus** (`app.WithDashboard`, nur von `serve -ha-options` gesetzt). Ohne Add-on gibt es keinen Dashboard-Listener und keine Option dafür in `config.yaml`.
-8. **Kein gebündelter Tunnel:** Das Community-Add-on „Cloudflared“ zeigt auf `http://172.30.32.1:8080`.
+8. **Kein gebündelter Tunnel:** Das Community-Add-on „Cloudflared“ zeigt auf `http://172.30.32.1:4711`.
 
 ## Folgen
 

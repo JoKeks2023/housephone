@@ -79,7 +79,7 @@ type Bridge struct {
 	// Name is shown in the app, e.g. "Zuhause".
 	Name string `yaml:"name"`
 	// Listen is the public HTTP/WebSocket listen address behind the
-	// Cloudflare Tunnel, e.g. "127.0.0.1:8080". It only serves telephony
+	// Cloudflare Tunnel, e.g. "127.0.0.1:4711". It only serves telephony
 	// for paired devices: no pairing, no administration.
 	Listen string `yaml:"listen"`
 	// PrivateListen is the listener for the home network (and Tailscale):
@@ -358,9 +358,9 @@ func Default() Config {
 		Bridge: Bridge{
 			Name: "Zuhause",
 			// Only reachable locally (cloudflared runs on the same host).
-			Listen: "127.0.0.1:8080",
+			Listen: "127.0.0.1:4711",
 			// Home network only (source filter), for pairing and at home.
-			PrivateListen: ":8081",
+			PrivateListen: ":4712",
 			DataDir:       "data",
 			MaxCalls:      8,
 		},

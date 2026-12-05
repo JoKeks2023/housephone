@@ -1,5 +1,5 @@
 name: Housephone Bridge
-version: "0.5.0"
+version: "0.6.0"
 slug: housephone_bridge
 description: Telefonieren über die FRITZ!Box mit iPhone und Apple Watch, auch unterwegs
 url: https://github.com/JoKeks2023/housephone/tree/master/ha-addon/housephone-bridge
@@ -9,7 +9,7 @@ arch:
   - amd64
 startup: services
 # SIP and RTP to the FRITZ!Box, UDP 50000 for the media, the home network
-# listener 8081 and the FRITZ!Box UPnP lookup need the host network.
+# listener 4712 and the FRITZ!Box UPnP lookup need the host network.
 host_network: true
 ingress: true
 # Only to read the add-on's own slug (GET /addons/self/info), so the
@@ -22,7 +22,7 @@ panel_title: Housephone
 options:
   bridge_name: Zuhause
   public_url: ""
-  tunnel_port: 8080
+  tunnel_port: 4711
   tailscale: false
   bonjour: true
   fritzbox_host: 192.168.178.1

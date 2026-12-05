@@ -22,7 +22,7 @@ import (
 // Swift; this Go client serves the probe phone and the tests.
 type Client struct {
 	// BaseURL is the bridge, e.g. https://phone.example.com or
-	// http://127.0.0.1:8080 (the WebSocket URL is derived from it).
+	// http://127.0.0.1:4711 (the WebSocket URL is derived from it).
 	BaseURL   string
 	DeviceID  string
 	BridgeID  string

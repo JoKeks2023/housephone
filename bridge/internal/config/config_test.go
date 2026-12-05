@@ -47,7 +47,7 @@ media:
 	if cfg.Bridge.Name != "Ferienhaus" || cfg.SIP.Username != "621" || cfg.Media.UDPPort != 51000 {
 		t.Fatalf("yaml not applied: %+v", cfg)
 	}
-	if cfg.SIP.Registrar != "fritz.box" || cfg.SIP.BindPort != 5062 || cfg.Bridge.Listen != "127.0.0.1:8080" || cfg.Bridge.MaxCalls != 8 {
+	if cfg.SIP.Registrar != "fritz.box" || cfg.SIP.BindPort != 5062 || cfg.Bridge.Listen != "127.0.0.1:4711" || cfg.Bridge.MaxCalls != 8 {
 		t.Fatalf("defaults not applied: %+v", cfg)
 	}
 }
@@ -177,7 +177,7 @@ func TestNormalizePublicURL(t *testing.T) {
 		"phone.example.com/":               "wss://phone.example.com/v1/ws",
 		"https://phone.example.com":        "wss://phone.example.com/v1/ws",
 		"https://phone.example.com/":       "wss://phone.example.com/v1/ws",
-		"http://192.168.178.20:8080":       "ws://192.168.178.20:8080/v1/ws",
+		"http://192.168.178.20:4711":       "ws://192.168.178.20:4711/v1/ws",
 		"wss://phone.example.com":          "wss://phone.example.com/v1/ws",
 		"wss://phone.example.com/v1/ws":    "wss://phone.example.com/v1/ws",
 		"wss://phone.example.com/house/ws": "wss://phone.example.com/house/ws",
