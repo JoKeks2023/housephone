@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0
+
+- Mac-App: Der Mac koppelt sich als eigenes Gerät (Plattform `macos`) und
+  telefoniert über die WebSocket-Audioverbindung. Er kann die Bridge nicht
+  verwalten.
+- **Neue Standard-Ports 4711 (Tunnel) und 4712 (Heimnetz).** 8080 und 8081
+  nutzt der OpenThread Border Router, beide Dienste liefen sich ins Gehege.
+  Der Tunnel-Port ist eine Option: Wer ihn selbst gesetzt hat, bleibt dabei,
+  sonst Ziel des Cloudflare Tunnels auf 4711 ändern. Der Heimnetz-Port ist
+  fest und wechselt von 8081 auf 4712. Die Bonjour-Ankündigung folgt von
+  selbst, Geräte mit gespeicherter Heimnetz-Adresse (`ws://…:8081`) koppelt
+  man neu.
+
 ## 0.5.0
 
 - Ton auch ohne Portfreigabe: Kommt unterwegs keine direkte Verbindung
