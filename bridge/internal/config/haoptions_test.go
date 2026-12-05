@@ -21,7 +21,7 @@ func TestLoadHAOptions(t *testing.T) {
 		"bridge_name": "Zuhause",
 		"public_url": "phone.example.com",
 		"lan_url": "",
-		"tunnel_port": 8080,
+		"tunnel_port": 4711,
 		"tailscale": true,
 		"fritzbox_host": "192.168.178.1",
 		"sip_username": " 620 ",
@@ -36,14 +36,14 @@ func TestLoadHAOptions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Bridge.Listen != "172.30.32.1:8080" {
+	if c.Bridge.Listen != "172.30.32.1:4711" {
 		t.Errorf("listen = %q", c.Bridge.Listen)
 	}
 	// The hostname of the tunnel is enough.
 	if c.Bridge.PublicURL != "wss://phone.example.com/v1/ws" {
 		t.Errorf("publicUrl = %q", c.Bridge.PublicURL)
 	}
-	if c.Bridge.PrivateListen != ":8081" || c.Bridge.DataDir != "/data" {
+	if c.Bridge.PrivateListen != ":4712" || c.Bridge.DataDir != "/data" {
 		t.Errorf("privateListen/dataDir = %q/%q", c.Bridge.PrivateListen, c.Bridge.DataDir)
 	}
 	if c.SIP.Registrar != "192.168.178.1" || c.SIP.Username != "620" || c.SIP.Password != "s3cret" {
@@ -81,7 +81,7 @@ func TestHAOptionsExcludeAddonNetwork(t *testing.T) {
 	if !inTrusted || !excluded[0].Contains([]byte{172, 30, 33, 7}) {
 		t.Errorf("add-on network not covered: %v", excluded)
 	}
-	if c.Bridge.Listen != "172.30.32.1:8080" {
+	if c.Bridge.Listen != "172.30.32.1:4711" {
 		t.Errorf("default tunnel listen = %q", c.Bridge.Listen)
 	}
 }

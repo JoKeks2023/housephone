@@ -270,7 +270,7 @@ struct LanAddressEntryView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var host = ""
-    @State private var port = "8081"
+    @State private var port = "4712"
 
     private var url: URL? {
         let trimmed = host.trimmingCharacters(in: .whitespaces)
@@ -289,7 +289,7 @@ struct LanAddressEntryView: View {
                         .keyboardType(.numbersAndPunctuation)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    TextField("Port", text: $port, prompt: Text(verbatim: "8081"))
+                    TextField("Port", text: $port, prompt: Text(verbatim: "4712"))
                         .keyboardType(.numberPad)
                 } footer: {
                     Text("Für Tailscale: die Tailscale-IP des Servers. Im Heim-WLAN findet Housephone die Bridge von selbst.")

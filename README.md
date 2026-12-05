@@ -143,7 +143,7 @@ Damit iPhone und Watch die Bridge von unterwegs erreichen, ohne VPN und ohne off
 
 1. [one.dash.cloudflare.com](https://one.dash.cloudflare.com) → **Networks → Tunnels → Create a tunnel** → **Cloudflared** → Name `housephone`
 2. Bei „Install connector“ **nichts installieren**, nur den **Token** kopieren
-3. **Public Hostname:** Subdomain `phone` · Domain `deine-domain.de` · Service **HTTP** → `localhost:8080`
+3. **Public Hostname:** Subdomain `phone` · Domain `deine-domain.de` · Service **HTTP** → `localhost:4711`
 
 Deine Bridge-Adresse ist dann **`wss://phone.deine-domain.de/v1/ws`**.
 
@@ -203,7 +203,7 @@ Die Bridge läuft auch als Add-on in deiner Home-Assistant-Instanz, mit Dashboar
 
 1. **Einstellungen → Add-ons → Add-on Store → ⋮ → Repositories**: `https://github.com/JoKeks2023/housephone` hinzufügen
 2. **Housephone Bridge** installieren, im Reiter **Konfiguration** FRITZ!Box und IP-Telefon eintragen, starten (kein Push-Schlüssel nötig)
-3. Für unterwegs: Die Karte **Von unterwegs** im Dashboard führt mit Buttons zu Cloudflare (Public Hostname auf `http://172.30.32.1:8080` im Tunnel des Community-Add-ons **Cloudflared**) und zurück in die Optionen; dort reicht der Hostname, z. B. `phone.deine-domain.de`. Die Karte prüft danach selbst, ob die Bridge erreichbar ist.
+3. Für unterwegs: Die Karte **Von unterwegs** im Dashboard führt mit Buttons zu Cloudflare (Public Hostname auf `http://172.30.32.1:4711` im Tunnel des Community-Add-ons **Cloudflared**) und zurück in die Optionen; dort reicht der Hostname, z. B. `phone.deine-domain.de`. Die Karte prüft danach selbst, ob die Bridge erreichbar ist.
 4. Portfreigabe UDP 50000 auf den Home-Assistant-Rechner wie oben
 
 Schritt 4 (Compose), 5 (TUI) und 7 (Koppeln per Shell) entfallen: Status und Koppeln stehen im Dashboard. Alles Weitere steht in der [Add-on-Dokumentation](ha-addon/housephone-bridge/DOCS.md). Mit Home Assistant Container nimmst du Docker Compose wie oben.
@@ -270,8 +270,8 @@ Oder in der TUI (`./housephone tui`, Taste **3**, dann **a**) bzw. im Home-Assis
 
 Im Terminal erscheint ein **QR-Code**. In der App → **QR-Code scannen** → **Mikrofon erlauben** → fertig ✅
 
-- **Koppeln geht nur zu Hause:** Das iPhone muss im **Heim-WLAN** sein (oder per **Tailscale** verbunden, siehe unten). Gekoppelt wird über den privaten Zugang der Bridge (Port `8081`), nicht über den Tunnel. Unterwegs zeigt die App „Zum Koppeln ins Heim-WLAN oder Tailscale“.
-- Für Port `8081` **keine Portfreigabe** in der FRITZ!Box einrichten. Er nimmt ohnehin nur Verbindungen aus dem Heimnetz an.
+- **Koppeln geht nur zu Hause:** Das iPhone muss im **Heim-WLAN** sein (oder per **Tailscale** verbunden, siehe unten). Gekoppelt wird über den privaten Zugang der Bridge (Port `4712`), nicht über den Tunnel. Unterwegs zeigt die App „Zum Koppeln ins Heim-WLAN oder Tailscale“.
+- Für Port `4712` **keine Portfreigabe** in der FRITZ!Box einrichten. Er nimmt ohnehin nur Verbindungen aus dem Heimnetz an.
 - Die App prüft dabei, dass sie **deine** Bridge erreicht: beim QR-Code über den Fingerabdruck darin, ohne QR-Code über den Code, den du vergleichst. Ein Angreifer im WLAN trifft denselben Code nur mit 1 zu 1 000 000.
 - Gefunden wird die Bridge per Bonjour (`_housephone._tcp`). Abschalten mit `bonjour: false` unter `bridge:`.
 - `pair` meldet, welches Gerät den Code benutzt hat. Warst du es nicht, reicht `./housephone devices remove <ID>`.
@@ -285,7 +285,7 @@ Läuft auf dem Server Tailscale, in `config.yaml` unter `bridge:` eintragen:
 
 ```yaml
   tailscale: true
-  lanUrl: "ws://100.x.y.z:8081/v1/ws"   # Tailscale-IP des Servers (tailscale ip -4)
+  lanUrl: "ws://100.x.y.z:4712/v1/ws"   # Tailscale-IP des Servers (tailscale ip -4)
 ```
 
 Die IP statt des MagicDNS-Namens nehmen: iOS lässt unverschlüsselte Verbindungen nur zu IP-Adressen und lokalen Namen zu. Die Verbindung ist trotzdem Ende-zu-Ende gesichert.
