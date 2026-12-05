@@ -34,7 +34,7 @@ func TestPairingLanURL(t *testing.T) {
 	cfg := config.Default()
 	cfg.SIP.BindHost = "192.168.178.20"
 	got, err := app.PairingLanURL(context.Background(), cfg)
-	if err != nil || got != "ws://192.168.178.20:8081/v1/ws" {
+	if err != nil || got != "ws://192.168.178.20:4712/v1/ws" {
 		t.Fatalf("PairingLanURL = %q, %v", got, err)
 	}
 	cfg.Bridge.PrivateListen = ""
