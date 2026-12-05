@@ -42,6 +42,7 @@ Wenn du etwas an Oberfläche oder Verhalten änderst: **Probiere den betroffenen
 
 - **Oberfläche:** Deutsch, mit englischer Übersetzung im String-Katalog (`Localizable.xcstrings`). Neue Texte brauchen beide.
 - **Design:** Dieselben Werte wie überall in der App (Farben, Abstände, Radien, Bewegung); siehe `ios/Housephone/Design/Theme.swift`. Eine Auswahl aus festen Werten ist ein Dropdown, kein Freitextfeld.
+- **Barrierefreiheit:** Beschriftungen für VoiceOver, Verhalten bei „Bewegung reduzieren“ und größere Schrift gehören zu jeder neuen Oberfläche (siehe [`ACCESSIBILITY.md`](ACCESSIBILITY.md)).
 - **Code:** Folge dem Stil der Umgebung. Kommentare erklären das *Warum*, nicht das *Was*.
 
 ## Keine echten Daten
