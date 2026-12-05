@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Sicherheitslücke melden
+    url: https://github.com/JoKeks2023/housephone/security/advisories/new
+    about: Bitte nicht als öffentliches Issue. Hier geht es privat.
+  - name: Frage oder Hilfe bei der Einrichtung
+    url: https://github.com/JoKeks2023/housephone/discussions
+    about: Fragen und Hilfe gehören in die Discussions.

@@ -1,0 +1,32 @@
+name: Idee oder Wunsch
+description: Eine Funktion oder Verbesserung vorschlagen
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Wofür?
+      options:
+        - Bridge / Add-on
+        - iPhone-App
+        - Watch-App
+        - Mac-App
+        - Dokumentation
+        - Andere
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Was möchtest du tun können?
+      description: Beschreibe das Problem, nicht nur die Lösung.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Wie stellst du dir das vor?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Was machst du heute stattdessen?

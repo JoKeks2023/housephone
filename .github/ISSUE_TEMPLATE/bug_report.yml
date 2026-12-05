@@ -1,0 +1,63 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie erwartet
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für die Meldung. **Bitte keine echten Rufnummern, Namen, Tokens, Schlüssel oder Heimnetz-Adressen** eintragen, auch nicht in Logs oder Screenshots. Schwärze sie oder nimm erfundene Werte.
+        Sicherheitslücken bitte **nicht hier**, sondern privat melden (siehe oben bei „Neues Issue“).
+  - type: dropdown
+    id: component
+    attributes:
+      label: Wo tritt der Fehler auf?
+      options:
+        - Bridge (Docker)
+        - Home-Assistant-Add-on
+        - iPhone-App
+        - Watch-App
+        - Mac-App
+        - Kopplung
+        - Telefonbuch / Anrufliste
+        - Andere
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Was passiert?
+      description: Und was hättest du erwartet?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: So lässt es sich nachstellen
+      placeholder: |
+        1. …
+        2. …
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versionen
+      description: Bridge bzw. Add-on, App, iOS / watchOS / macOS, FRITZ!Box mit FRITZ!OS
+      placeholder: "Bridge 0.6.0, App 1.0, iOS 18.2, FRITZ!OS 8.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: Wo warst du?
+      options:
+        - Zu Hause (WLAN)
+        - Unterwegs (Mobilfunk)
+        - Per Tailscale / VPN
+        - Weiß ich nicht
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Bridge-Log oder Konsolenausgabe, **geschwärzt**.
+      render: text
